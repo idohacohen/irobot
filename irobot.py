@@ -1,9 +1,16 @@
-from typing import List, Dict, Callable, Tuple
+from typing import List, Dict, Callable, Tuple, NamedTuple
 
-WORLD: List[List[bool]] = [[False] * 5, [False] * 5, [False] * 5, [False] * 5, [False] * 5]
+GRID_SIZE = 5
+
+WORLD: List[List[bool]] = [[False] * GRID_SIZE for i in range(GRID_SIZE)]
 
 
-class irobot:
+class Position(NamedTuple):
+    x: int
+    y: int
+
+
+class IRobot:
     """simple irobot that can move in a 5x5 grid and clean squares"""
 
     DIRECTION: Dict[str, Callable[[int, int], Tuple[int, int]]] = {
@@ -14,7 +21,7 @@ class irobot:
     }
 
     def __init__(self) -> None:
-        self.position = (0, 0)
+        self.position: Position = Position(0, 0)
         self.is_on = False
         self.face = 'right'
 
@@ -29,9 +36,9 @@ class irobot:
     def go(self, steps: int) -> None:
         """move the robot forward a number of steps in the direction it is facing"""
         for step in range(steps):
-            self.position = self.DIRECTION[self.face](*self.position)
+            self.position = Position(*self.DIRECTION[self.face](*self.position))
             if self.is_on:
-                WORLD[self.position[1]][self.position[0]] = True
+                WORLD[self.position.y][self.position.x] = True
 
     def turn_on(self) -> None:
         """turn on the robot to start cleaning"""
@@ -42,7 +49,7 @@ class irobot:
         self.is_on = False
 
 
-COMMANDS: Dict[str, Callable[[irobot], None]] = {
+COMMANDS: Dict[str, Callable[[IRobot], None]] = {
     "right": lambda irobot: irobot.turn('right'),
     "left": lambda irobot: irobot.turn('left'),
     "down": lambda irobot: irobot.turn('down'),
@@ -64,17 +71,16 @@ def print_world() -> None:
 
 
 def main() -> None:
-    robot = irobot()
+    robot = IRobot()
     commands_str = input("Instructions: ")
     commands = commands_str.split(' ')
     for command in commands:
         if command.isnumeric():
             robot.go(int(command))
-            continue
-        if command in COMMANDS:
+        elif command in COMMANDS:
             COMMANDS[command](robot)
-            continue
-        print(f"bad command {command}")
+        else:
+            print(f"bad command {command}")
     print_world()
 
 
